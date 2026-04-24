@@ -1,0 +1,64 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Configurações gerais do projeto -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Configurações de build -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+
+    <!-- Configurações de versionamento -->
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+
+    <!-- Informações do assembly -->
+    <Company>Dist</Company>
+    <Authors>Dist Team</Authors>
+    <Copyright>Copyright © Dist 2025</Copyright>
+    <Product>Dist</Product>
+
+    <!-- Configurações de NuGet -->
+    <PackageProjectUrl>https://github.com/dist/dist</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/dist/dist</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <!-- Habilitar gerenciamento centralizado de pacotes -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+
+    <!-- Configurações de análise de código -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- Configurações específicas por tipo de projeto -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' AND '$(IsTestProject)' != 'true'">
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <!-- Configurações específicas para projetos de teste -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Configurações de debug/release -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <Optimize>false</Optimize>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>pdbonly</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+</Project>

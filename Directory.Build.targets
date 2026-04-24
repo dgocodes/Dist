@@ -1,0 +1,31 @@
+<Project>
+
+  <!-- Targets customizados que serão executados após o build -->
+
+  <!-- Exemplo: Exibir mensagem após o build -->
+  <Target Name="DisplayBuildInfo" AfterTargets="Build">
+    <Message Importance="high" Text="✓ Build concluído: $(MSBuildProjectName) - $(Configuration)" />
+  </Target>
+
+  <!-- Exemplo: Validação de configuração antes do build -->
+  <Target Name="ValidateBuildConfiguration" BeforeTargets="CoreCompile">
+    <Message Importance="high" Text="🔨 Compilando: $(MSBuildProjectName) [$(TargetFramework)] - $(Configuration)" />
+  </Target>
+
+  <!-- Exemplo: Copiar arquivos específicos após o build (descomente se necessário) 
+  <Target Name="CopyCustomFiles" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)appsettings.json" 
+          DestinationFolder="$(OutDir)" 
+          SkipUnchangedFiles="true" />
+  </Target>
+  -->
+
+  <!-- Exemplo: Executar testes automaticamente em modo Debug (descomente se necessário) 
+  <Target Name="RunTestsAfterBuild" 
+          AfterTargets="Build" 
+          Condition="'$(Configuration)' == 'Debug' AND '$(IsTestProject)' == 'true'">
+    <Exec Command="dotnet test $(TargetPath) no-build" />
+  </Target>
+  -->
+
+</Project>

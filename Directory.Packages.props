@@ -1,0 +1,43 @@
+<Project>
+  <!-- Habilitar gerenciamento centralizado de versões de pacotes -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Pacotes ASP.NET Core -->
+    <PackageVersion Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.7" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="1.2.61" />
+    <!-- Exemplo de outros pacotes comuns (descomente conforme necessário) -->
+    <!-- Entity Framework Core -->
+    <!-- <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.0" /> -->
+    <!-- <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" /> -->
+    <!-- <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0" /> -->
+    <!-- <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" /> -->
+    <!-- Logging -->
+    <!-- <PackageVersion Include="Serilog.AspNetCore" Version="8.0.0" /> -->
+    <!-- <PackageVersion Include="Serilog.Sinks.Console" Version="5.0.0" /> -->
+    <!-- <PackageVersion Include="Serilog.Sinks.File" Version="5.0.0" /> -->
+    <!-- Validação e mapeamento -->
+    <!-- <PackageVersion Include="FluentValidation.AspNetCore" Version="11.3.0" /> -->
+    <!-- <PackageVersion Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" /> -->
+    <!-- Swagger/OpenAPI -->
+    <!-- <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.5.0" /> -->
+    <!-- Testes -->
+    <!-- <PackageVersion Include="xunit" Version="2.6.0" /> -->
+    <!-- <PackageVersion Include="xunit.runner.visualstudio" Version="2.5.0" /> -->
+    <!-- <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.8.0" /> -->
+    <!-- <PackageVersion Include="Moq" Version="4.20.0" /> -->
+    <!-- <PackageVersion Include="FluentAssertions" Version="6.12.0" /> -->
+    <!-- <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0" /> -->
+    <!-- Autenticação e Autorização -->
+    <!-- <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" /> -->
+    <!-- <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" /> -->
+    <!-- Outras bibliotecas úteis -->
+    <!-- <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" /> -->
+    <!-- <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="7.0.0" /> -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.7" />
+  </ItemGroup>
+</Project>

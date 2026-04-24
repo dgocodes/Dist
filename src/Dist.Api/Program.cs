@@ -1,0 +1,95 @@
+using System.Text;
+using Dist.Api.Infrastructure.Context;
+using Dist.Api.Infrastructure.Errors;
+using Dist.Api.Infrastructure.Security;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Configuração do OpenAPI (Swagger no .NET 9/10)
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Info.Title = "API Distribuidora";
+        document.Info.Version = "v1";
+        document.Info.Description = "API para gerenciamento de distribuidora";
+        return Task.CompletedTask;
+    });
+});
+
+// 1. Banco de Dados (In-Memory)
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseInMemoryDatabase("DistribuidoraDb"));
+
+// 2. Segurança (Argon2id + Pepper)
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+
+// 3. Tratamento Global de Erros
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+// 4. Autenticação e Autorização
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+var jwtKey = builder.Configuration["Auth:JwtKey"]!;
+var key = Encoding.ASCII.GetBytes(jwtKey);
+
+builder.Services.AddAuthentication(x =>
+{
+    x.DefaultAuthenticateScheme = "Bearer";
+    x.DefaultChallengeScheme = "Bearer";
+}).AddJwtBearer(x =>
+{
+    x.RequireHttpsMetadata = false;
+    x.SaveToken = true;
+    x.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(key),
+        ValidateIssuer = false,
+        ValidateAudience = false
+    };
+});
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+
+// Configurações de Desenvolvimento
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference(options =>
+    {
+        options
+            .WithTitle("API Distribuidora")
+            .WithTheme(ScalarTheme.DeepSpace)
+            .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+    });
+}
+
+app.UseExceptionHandler();
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/", () => "API Distribuidora Rodando!")
+    .WithName("HealthCheck")
+    .WithTags("Health")
+    .WithSummary("Verifica se a API está funcionando")
+    .ExcludeFromDescription();
+
+Dist.Api.Features.Auth.Login.MapEndpoint(app);
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<AppDbContext>();
+    var hasher = services.GetRequiredService<IPasswordHasher>();
+    SeedData.Initialize(context, hasher);
+}
+
+app.Run();
