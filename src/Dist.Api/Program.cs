@@ -1,4 +1,6 @@
 using System.Text;
+using Dist.Api.Features.Auth;
+using Dist.Api.Features.Products;
 using Dist.Api.Infrastructure.Context;
 using Dist.Api.Infrastructure.Errors;
 using Dist.Api.Infrastructure.Security;
@@ -82,7 +84,8 @@ app.MapGet("/", () => "API Distribuidora Rodando!")
     .WithSummary("Verifica se a API está funcionando")
     .ExcludeFromDescription();
 
-Dist.Api.Features.Auth.Login.MapEndpoint(app);
+Login.MapEndpoint(app);
+GetProducts.MapEndpoint(app);
 
 using (var scope = app.Services.CreateScope())
 {
