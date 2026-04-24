@@ -36,8 +36,17 @@ builder.Services.AddProblemDetails();
 // 4. Autenticação e Autorização
 builder.Services.AddScoped<ITokenService, TokenService>();
 
-var jwtKey = builder.Configuration["Auth:JwtKey"]!;
-var key = Encoding.ASCII.GetBytes(jwtKey);
+var jwtKey = Environment.GetEnvironmentVariable("AUTH__JWTKEY")
+             ?? builder.Configuration["Auth:JwtKey"];
+
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException("JWT signing key is not configured. Set AUTH__JWTKEY or Auth:JwtKey.");
+}
+
+var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? "Dist.Api";
+var jwtAudience = builder.Configuration["Auth:Audience"] ?? "Dist.Api.Client";
+var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(x =>
 {
@@ -51,8 +60,12 @@ builder.Services.AddAuthentication(x =>
     {
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(key),
-        ValidateIssuer = false,
-        ValidateAudience = false
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.FromMinutes(1)
     };
 });
 builder.Services.AddAuthorization();

@@ -16,7 +16,12 @@ public class TokenService(IConfiguration configuration) : ITokenService
     public string Generate(User user)
     {
         var handler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes(configuration["Auth:JwtKey"]!);
+        var jwtKey = Environment.GetEnvironmentVariable("AUTH__JWTKEY")
+                     ?? configuration["Auth:JwtKey"]
+                     ?? throw new InvalidOperationException("JWT signing key is not configured.");
+        var key = Encoding.UTF8.GetBytes(jwtKey);
+        var issuer = configuration["Auth:Issuer"] ?? "Dist.Api";
+        var audience = configuration["Auth:Audience"] ?? "Dist.Api.Client";
 
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(key),
@@ -29,6 +34,8 @@ public class TokenService(IConfiguration configuration) : ITokenService
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role.ToString())
             ]),
+            Issuer = issuer,
+            Audience = audience,
             Expires = DateTime.UtcNow.AddHours(8),
             SigningCredentials = credentials
         };

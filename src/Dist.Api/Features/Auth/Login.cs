@@ -1,4 +1,6 @@
-﻿using Dist.Api.Infrastructure.Context;
+﻿using Dist.Api.Core.Abstractions;
+using Dist.Api.Core.Extensions;
+using Dist.Api.Infrastructure.Context;
 using Dist.Api.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,19 +14,19 @@ public static class Login
 
     public static void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/login", async (Request request, AppDbContext db, IPasswordHasher hasher, ITokenService tokenService) =>
+        app.MapPost("/auth/login", async (Request request, AppDbContext db, IPasswordHasher hasher, ITokenService tokenService, CancellationToken cancellationToken) =>
         {
             var user = await db.Users
-                .FirstOrDefaultAsync(u => u.Email == request.Email && u.IsActive);
+                .FirstOrDefaultAsync(u => u.Email == request.Email && u.IsActive, cancellationToken);
 
             if (user is null || !hasher.Verify(request.Password, user.PasswordHash))
             {
-                return Results.Unauthorized();
+                return Result<Response>.Failure(new Error("Auth.Unauthorized", "Invalid email or password.")).ToProcessResult();
             }
 
             var token = tokenService.Generate(user);
 
-            return Results.Ok(new Response(token, user.Email, user.Role.ToString()));
+            return Result<Response>.Success(new Response(token, user.Email, user.Role.ToString())).ToProcessResult();
         })
         .WithName("Login")
         .WithTags("Auth")
